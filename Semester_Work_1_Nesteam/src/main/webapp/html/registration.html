@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Регистрация</title>
+    <style>
+        .form-group { margin-bottom: 15px; }
+        label { display: inline-block; width: 100px; }
+        input[type="text"], input[type="password"] { width: 200px; }
+    </style>
+</head>
+<body>
+<h2>Регистрация</h2>
+
+<form action="/registration" method="post">
+    <div class="user_form">
+        <div class="form-group">
+            <label for="login">Логин: </label>
+            <input type="text" id="login" name="login" placeholder="Введите логин" maxlength="120" required>
+        </div>
+        <div class="form-group">
+            <label for="email">Email: </label>
+            <input type="text" id="email" name="email" placeholder="Email" maxlength="120" required>
+        </div>
+        <div class="form-group">
+            <label for="password">Пароль: </label>
+            <input type="text" id="password" name="password" placeholder="Введите пароль" maxlength="120" required>
+        </div>
+    </div>
+    <input type="submit" value="Зарегистрироваться">
+</form>
+
+<form action="/signUp" method="get">
+    <input type="submit" value="Войти">
+</form>
+</body>
+</html>
