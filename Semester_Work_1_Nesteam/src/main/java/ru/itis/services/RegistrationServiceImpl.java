@@ -7,6 +7,7 @@ import ru.itis.DB.dto.RegistrationForm;
 import ru.itis.models.User;
 
 import java.sql.SQLException;
+import java.util.List;
 
 public class RegistrationServiceImpl implements RegistrationService {
 
@@ -27,5 +28,10 @@ public class RegistrationServiceImpl implements RegistrationService {
                 .build();
 
         return userRepository.save(user);
+    }
+
+    @Override
+    public List<User> getAll() throws SQLException {
+        return userRepository.findAll();
     }
 }

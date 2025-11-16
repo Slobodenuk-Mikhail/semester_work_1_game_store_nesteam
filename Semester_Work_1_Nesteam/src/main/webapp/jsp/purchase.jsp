@@ -174,7 +174,6 @@
             </div>
         </div>
 
-        <!-- Кнопки действий -->
         <div class="btn-group">
             <form action="/purchase" method="post">
                 <input type="hidden" name="gameId" value="${game.getId()}">

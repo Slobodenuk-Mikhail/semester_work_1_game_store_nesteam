@@ -269,13 +269,11 @@
 <body>
 <a href="${pageContext.request.contextPath}/admin/admin_menu" class="menu-btn">📋 Админ меню</a>
 <div class="container">
-    <!-- Заголовок страницы -->
     <div class="header">
         <h1>🎮 Редактор связей игр и жанров</h1>
         <p>Управление жанрами игр - добавление и удаление связей</p>
     </div>
 
-    <!-- Отображение уведомлений -->
     <c:if test="${not empty param.success}">
         <div class="alert alert-success">
             <c:choose>
@@ -300,9 +298,7 @@
     </c:if>
 
 
-    <!-- Сетка с формами добавления и удаления жанров -->
     <div class="forms-grid">
-        <!-- Форма добавления жанра к игре -->
         <div class="card">
             <h2 class="card-title">➕ Добавить жанр к игре</h2>
             <form action="${pageContext.request.contextPath}/admin/game_genres_redactor" method="post">
@@ -326,7 +322,6 @@
             </form>
         </div>
 
-        <!-- Форма удаления жанра из игры -->
         <div class="card">
             <h2 class="card-title">🗑️ Удалить жанр из игры</h2>
             <form action="${pageContext.request.contextPath}/admin/game_genres_redactor" method="post">
@@ -351,10 +346,8 @@
         </div>
     </div>
 
-    <!-- Разделитель секций -->
     <div class="section-divider"></div>
 
-    <!-- Таблица всех игр с жанрами -->
     <div class="card">
         <h2 class="card-title">📊 Все игры с жанрами</h2>
         <div class="table-container">
@@ -407,7 +400,6 @@
         </div>
     </div>
 
-    <!-- Таблица всех доступных жанров -->
     <div class="card">
         <h2 class="card-title">🎲 Все доступные жанры</h2>
         <div class="table-container">

@@ -79,7 +79,6 @@ public class UserEditorServlet extends HttpServlet {
         System.out.println("POST - User ID: " + currentUser.getId() + ", Current Avatar ID: " + currentUser.getAvatarId());
 
         try {
-            // Проверяем уникальность логина и email
             if (!login.equals(currentUser.getLogin()) || !email.equals(currentUser.getEmail())) {
                 Optional<User> existingUser = userRepository.findByLoginOrEmail(login);
                 if (existingUser.isPresent() && existingUser.get().getId() != currentUser.getId()) {
@@ -89,11 +88,9 @@ public class UserEditorServlet extends HttpServlet {
                 }
             }
 
-            // Обрабатываем загрузку аватарки
             Long newAvatarId = handleAvatarUpload(req, currentUser);
             System.out.println("New Avatar ID after upload: " + newAvatarId);
 
-            // Обновляем данные пользователя
             currentUser.setLogin(login);
             currentUser.setEmail(email);
             currentUser.setAvatarId(newAvatarId);
@@ -105,7 +102,6 @@ public class UserEditorServlet extends HttpServlet {
             if (updateSuccess) {
                 System.out.println("User updated successfully");
 
-                // Обновляем пользователя в сессии
                 Optional<User> updatedUser = userRepository.findById(currentUser.getId());
                 if (updatedUser.isPresent()) {
                     session.setAttribute(Keys.CURRENT_USER_KEY, updatedUser.get());
@@ -130,7 +126,6 @@ public class UserEditorServlet extends HttpServlet {
         Part avatarPart = req.getPart("avatar");
         Long currentAvatarId = user.getAvatarId();
 
-        // Если файл не загружен, возвращаем текущий avatarId
         if (avatarPart == null || avatarPart.getSize() == 0) {
             System.out.println("No file uploaded, keeping current avatar: " + currentAvatarId);
             return currentAvatarId;
@@ -139,7 +134,6 @@ public class UserEditorServlet extends HttpServlet {
         System.out.println("File uploaded: " + avatarPart.getSubmittedFileName() + ", size: " + avatarPart.getSize());
 
         try (InputStream fileStream = avatarPart.getInputStream()) {
-            // Сохраняем файл и получаем его ID
             var fileInfo = filesService.saveFileToStorage(
                     fileStream,
                     avatarPart.getSubmittedFileName(),
@@ -151,7 +145,7 @@ public class UserEditorServlet extends HttpServlet {
 
         } catch (Exception e) {
             System.out.println("Error saving file: " + e.getMessage());
-            return currentAvatarId; // В случае ошибки оставляем старую аватарку
+            return currentAvatarId;
         }
     }
 

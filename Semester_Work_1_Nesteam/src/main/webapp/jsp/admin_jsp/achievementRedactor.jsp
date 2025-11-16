@@ -277,13 +277,11 @@
 <body>
 <a href="${pageContext.request.contextPath}/admin/admin_menu" class="menu-btn">📋 Админ меню</a>
 <div class="container">
-    <!-- Заголовок страницы -->
     <div class="header">
         <h1>🎮 Редактор достижений</h1>
         <p>Управление достижениями игр - создание и удаление</p>
     </div>
 
-    <!-- Отображение уведомлений -->
     <c:if test="${not empty param.success}">
         <div class="alert alert-success">
             <c:choose>
@@ -304,9 +302,7 @@
         </div>
     </c:if>
 
-    <!-- Сетка с формами создания и удаления -->
     <div class="forms-grid">
-        <!-- Форма создания достижения -->
         <div class="card">
             <h2 class="card-title">➕ Создать новое достижение</h2>
             <form action="${pageContext.request.contextPath}/admin/achievement_redactor" method="post">
@@ -341,7 +337,6 @@
             </form>
         </div>
 
-        <!-- Форма удаления достижения -->
         <div class="card">
             <h2 class="card-title">🗑️ Удалить достижение</h2>
             <form action="${pageContext.request.contextPath}/admin/achievement_redactor" method="post">
@@ -359,10 +354,8 @@
         </div>
     </div>
 
-    <!-- Разделитель секций -->
     <div class="section-divider"></div>
 
-    <!-- Таблица всех достижений -->
     <div class="card">
         <h2 class="card-title">📊 Все достижения</h2>
         <div class="table-container">
@@ -400,7 +393,6 @@
         </div>
     </div>
 
-    <!-- Таблица всех игр -->
     <div class="card">
         <h2 class="card-title">🎲 Все игры</h2>
         <div class="table-container">
@@ -439,9 +431,7 @@
 
 <!-- JavaScript для улучшения UX -->
 <script>
-    // Добавляем обработчики событий для улучшения пользовательского опыта
     document.addEventListener('DOMContentLoaded', function() {
-        // Подсвечиваем обязательные поля
         const requiredFields = document.querySelectorAll('.form-control:required');
         requiredFields.forEach(field => {
             field.addEventListener('blur', function() {
@@ -453,7 +443,6 @@
             });
         });
 
-        // Добавляем валидацию для поля опыта
         const experienceField = document.getElementById('experience');
         if (experienceField) {
             experienceField.addEventListener('change', function() {
@@ -468,7 +457,6 @@
             });
         }
 
-        // Показываем выбранную игру в выпадающем списке
         const gameSelect = document.getElementById('gameId');
         if (gameSelect) {
             gameSelect.addEventListener('change', function() {

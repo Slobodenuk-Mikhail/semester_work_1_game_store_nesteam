@@ -34,50 +34,39 @@ public class UsersRedactorServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         try {
             List<User> allUsers = userRepository.findAll();
-
-            // Устанавливаем атрибуты для передачи в JSP
             req.setAttribute("users", allUsers);
-
-            // Перенаправляем на JSP страницу редактора пользователей
             req.getRequestDispatcher("/jsp/admin_jsp/usersRedactor.jsp").forward(req, resp);
 
         } catch (SQLException e) {
-            // Обработка ошибок базы данных
             throw new RuntimeException("Ошибка при получении списка пользователей", e);
         }
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        String action = req.getParameter("action"); // Определяем действие: create или delete
+        String action = req.getParameter("action");
 
         if ("create".equals(action)) {
-            // Обработка создания нового пользователя через RegistrationService
             handleCreateUser(req, resp);
         } else if ("delete".equals(action)) {
-            // Обработка удаления пользователя
             handleDeleteUser(req, resp);
         } else {
-            // Если действие не распознано, возвращаем ошибку
             resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "Неизвестное действие");
         }
     }
 
     private void handleCreateUser(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         try {
-            // Получаем параметры из формы создания пользователя
             String login = req.getParameter("login");
             String email = req.getParameter("email");
             String password = req.getParameter("password");
             String confirmPassword = req.getParameter("confirmPassword");
 
-            // Простая валидация данных
             if (login == null || login.trim().isEmpty()) {
                 resp.sendRedirect(req.getContextPath() + "/admin/user_redactor?error=empty_login");
                 return;
             }
 
-            // Улучшенная валидация email
             if (email == null || email.trim().isEmpty() || !isValidEmail(email)) {
                 resp.sendRedirect(req.getContextPath() + "/admin/user_redactor?error=invalid_email");
                 return;
@@ -99,19 +88,15 @@ public class UsersRedactorServlet extends HttpServlet {
                     .hashPassword(password)
                     .build();
 
-            // Используем RegistrationService для создания пользователя
             boolean isRegistered = registrationService.registration(registrationForm);
 
             if (isRegistered) {
-                // Если регистрация успешна, перенаправляем с сообщением об успехе
                 resp.sendRedirect(req.getContextPath() + "/admin/user_redactor?success=created");
             } else {
-                // Если регистрация не удалась (пользователь уже существует), перенаправляем с сообщением об ошибке
                 resp.sendRedirect(req.getContextPath() + "/admin/user_redactor?error=user_exists");
             }
 
         } catch (Exception e) {
-            // Обработка ошибок при создании пользователя
             e.printStackTrace();
             resp.sendRedirect(req.getContextPath() + "/admin/user_redactor?error=invalid_input");
         }
@@ -119,22 +104,16 @@ public class UsersRedactorServlet extends HttpServlet {
 
     private void handleDeleteUser(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         try {
-            // Получаем ID пользователя для удаления
             long userId = Long.parseLong(req.getParameter("userId"));
-
-            // Удаляем пользователя из базы данных
             boolean isDeleted = userRepository.delete(userId);
 
             if (isDeleted) {
-                // Если удаление успешно, перенаправляем с сообщением об успехе
                 resp.sendRedirect(req.getContextPath() + "/admin/user_redactor?success=deleted");
             } else {
-                // Если удаление не удалось, перенаправляем с сообщением об ошибке
                 resp.sendRedirect(req.getContextPath() + "/admin/user_redactor?error=delete_failed");
             }
 
         } catch (Exception e) {
-            // Обработка ошибок при удалении пользователя
             e.printStackTrace();
             resp.sendRedirect(req.getContextPath() + "/admin/user_redactor?error=invalid_id");
         }

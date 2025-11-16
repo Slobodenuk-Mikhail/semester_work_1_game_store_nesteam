@@ -36,7 +36,6 @@ public class PurchaseRedactorServlet extends HttpServlet {
         try {
             System.out.println("=== DEBUG PurchaseRedactorServlet: Starting doGet ===");
 
-            // Получаем все данные для отображения
             List<Purchase> allPurchases = purchaseRepository.findAll();
             List<Game> allGames = gameRepository.findAll();
             List<User> allUsers = userRepository.findAll();
@@ -45,12 +44,10 @@ public class PurchaseRedactorServlet extends HttpServlet {
             System.out.println("Games count: " + allGames.size());
             System.out.println("Users count: " + allUsers.size());
 
-            // Устанавливаем атрибуты для передачи в JSP
             req.setAttribute("purchases", allPurchases);
             req.setAttribute("games", allGames);
             req.setAttribute("users", allUsers);
 
-            // Перенаправляем на JSP страницу редактора покупок
             req.getRequestDispatcher("/jsp/admin_jsp/purchaseRedactor.jsp").forward(req, resp);
 
         } catch (SQLException e) {
@@ -81,19 +78,16 @@ public class PurchaseRedactorServlet extends HttpServlet {
         try {
             System.out.println("=== DEBUG: Handling add purchase ===");
 
-            // Получаем параметры из формы
             long userId = Long.parseLong(req.getParameter("userId"));
             long gameId = Long.parseLong(req.getParameter("gameId"));
 
             System.out.println("User ID: " + userId + ", Game ID: " + gameId);
 
-            // Валидация данных
             if (userId <= 0 || gameId <= 0) {
                 resp.sendRedirect(req.getContextPath() + "/admin/purchase_redactor?error=invalid_input");
                 return;
             }
 
-            // Проверяем существование пользователя и игры
             if (!userRepository.existsById(userId)) {
                 resp.sendRedirect(req.getContextPath() + "/admin/purchase_redactor?error=user_not_found");
                 return;
@@ -104,13 +98,11 @@ public class PurchaseRedactorServlet extends HttpServlet {
                 return;
             }
 
-            // Проверяем, не существует ли уже такая покупка
             if (purchaseRepository.existsByUserAndGame(userId, gameId)) {
                 resp.sendRedirect(req.getContextPath() + "/admin/purchase_redactor?error=purchase_already_exists");
                 return;
             }
 
-            // Создаем и сохраняем покупку
             Purchase purchase = Purchase.builder()
                     .user_id(userId)
                     .game_id(gameId)
@@ -137,19 +129,16 @@ public class PurchaseRedactorServlet extends HttpServlet {
             long purchaseId = Long.parseLong(req.getParameter("purchaseId"));
             System.out.println("Purchase ID to delete: " + purchaseId);
 
-            // Валидация данных
             if (purchaseId <= 0) {
                 resp.sendRedirect(req.getContextPath() + "/admin/purchase_redactor?error=invalid_input");
                 return;
             }
 
-            // Проверяем существование покупки
             if (!purchaseRepository.findById(purchaseId).isPresent()) {
                 resp.sendRedirect(req.getContextPath() + "/admin/purchase_redactor?error=purchase_not_found");
                 return;
             }
 
-            // Удаляем покупку
             boolean isDeleted = purchaseRepository.delete(purchaseId);
 
             if (isDeleted) {

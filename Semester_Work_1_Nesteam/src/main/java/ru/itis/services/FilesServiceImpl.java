@@ -23,13 +23,11 @@ public class FilesServiceImpl implements FilesService {
     @Override
     public FileInfo saveFileToStorage(InputStream file, String originalFileName, String contentType, Long size) {
         try {
-            // Создаем директорию если не существует
             Path storageDir = Paths.get(storagePath);
             if (!Files.exists(storageDir)) {
                 Files.createDirectories(storageDir);
             }
 
-            // Генерируем уникальное имя файла
             String storageFileName = UUID.randomUUID().toString() + ".jpg";
 
             FileInfo fileInfo = FileInfo.builder()
@@ -39,16 +37,10 @@ public class FilesServiceImpl implements FilesService {
                     .size(size)
                     .build();
 
-            System.out.println("Saving file: " + storageFileName);
-
-            // Сохраняем файл на диск
             Path filePath = storageDir.resolve(storageFileName);
             Files.copy(file, filePath);
 
-            // Сохраняем информацию в БД
             filesRepository.save(fileInfo);
-
-            System.out.println("File saved with ID: " + fileInfo.getId());
 
             return fileInfo;
 

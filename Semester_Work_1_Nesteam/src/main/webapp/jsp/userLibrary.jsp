@@ -259,7 +259,7 @@
 <body>
 
 <div class="header-container">
-    <div></div> <!-- Пустой div для балансировки -->
+    <div></div>
     <div class="catalog-header">
         <h1>🎮 Твоя библиотека игр 🎮</h1>
     </div>
@@ -267,12 +267,10 @@
 </div>
 
 <div class="catalog-container">
-    <!-- Панель фильтров -->
     <div class="filter-panel">
         <form id="filterForm" action="/user_library" method="get">
             <input type="hidden" name="isFiltered" value="true">
 
-            <!-- Фильтр по жанрам -->
             <div class="filter-section">
                 <div class="filter-title">🎭 Жанры</div>
                 <div class="genre-list">
@@ -286,7 +284,6 @@
                 </div>
             </div>
 
-            <!-- Фильтр по рейтингу -->
             <div class="filter-section">
                 <div class="filter-title">⭐ Рейтинг</div>
                 <div class="rating-filter">
@@ -301,7 +298,6 @@
                 </div>
             </div>
 
-            <!-- Кнопки фильтрации -->
             <div class="filter-buttons">
                 <button type="submit" class="filter-btn apply-filter">Применить</button>
                 <a href="/user_library?isFiltered=false" class="filter-btn reset-filter" style="text-decoration: none; text-align: center;">Сбросить</a>
@@ -309,7 +305,6 @@
         </form>
     </div>
 
-    <!-- Сетка игр -->
     <div class="games-grid">
         <c:choose>
             <c:when test="${not empty gameLibrary}">

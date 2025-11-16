@@ -42,28 +42,23 @@ public class GameRedactorServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        String action = req.getParameter("action"); // Определяем действие: create или delete
+        String action = req.getParameter("action");
 
         if ("create".equals(action)) {
-            // Обработка создания новой игры
             handleCreateGame(req, resp);
         } else if ("delete".equals(action)) {
-            // Обработка удаления игры
             handleDeleteGame(req, resp);
         } else {
-            // Если действие не распознано, возвращаем ошибку
             resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "Неизвестное действие");
         }
     }
 
     private void handleCreateGame(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         try {
-            // Получаем параметры из формы создания игры
             String name = req.getParameter("name");
             String description = req.getParameter("description");
             float price = Float.parseFloat(req.getParameter("price"));
 
-            // Валидация данных
             if (name == null || name.trim().isEmpty()) {
                 resp.sendRedirect(req.getContextPath() + "/admin/game_redactor?error=empty_name");
                 return;
@@ -79,27 +74,22 @@ public class GameRedactorServlet extends HttpServlet {
                 return;
             }
 
-            // Создаем новый объект игры
             Game game = Game.builder()
                     .name(name.trim())
                     .description(description.trim())
                     .price(price)
-                    .rating(0.0f) // Рейтинг по умолчанию 0
+                    .rating(0.0f)
                     .build();
 
-            // Сохраняем игру в базе данных
             boolean isSaved = gameRepository.save(game);
 
             if (isSaved) {
-                // Если сохранение успешно, перенаправляем с сообщением об успехе
                 resp.sendRedirect(req.getContextPath() + "/admin/game_redactor?success=created");
             } else {
-                // Если сохранение не удалось, перенаправляем с сообщением об ошибке
                 resp.sendRedirect(req.getContextPath() + "/admin/game_redactor?error=create_failed");
             }
 
         } catch (Exception e) {
-            // Обработка ошибок при создании игры
             e.printStackTrace();
             resp.sendRedirect(req.getContextPath() + "/admin/game_redactor?error=invalid_input");
         }
@@ -107,22 +97,17 @@ public class GameRedactorServlet extends HttpServlet {
 
     private void handleDeleteGame(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         try {
-            // Получаем ID игры для удаления
             long gameId = Long.parseLong(req.getParameter("gameId"));
 
-            // Удаляем игру из базы данных
             boolean isDeleted = gameRepository.delete(gameId);
 
             if (isDeleted) {
-                // Если удаление успешно, перенаправляем с сообщением об успехе
                 resp.sendRedirect(req.getContextPath() + "/admin/game_redactor?success=deleted");
             } else {
-                // Если удаление не удалось, перенаправляем с сообщением об ошибке
                 resp.sendRedirect(req.getContextPath() + "/admin/game_redactor?error=delete_failed");
             }
 
         } catch (Exception e) {
-            // Обработка ошибок при удалении игры
             e.printStackTrace();
             resp.sendRedirect(req.getContextPath() + "/admin/game_redactor?error=invalid_id");
         }

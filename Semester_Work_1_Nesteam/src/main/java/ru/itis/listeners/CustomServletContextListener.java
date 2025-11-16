@@ -32,7 +32,6 @@ public class CustomServletContextListener implements ServletContextListener {
         UserRepository userRepository = new UserRepositoryJdbcImpl(dataSource);
         RegistrationService registrationService = new RegistrationServiceImpl(userRepository);
         GameRepository gameRepository = new GameRepositoryJdbcImpl(dataSource);
-        GameService gameService = new GameServiceImpl(gameRepository);
         FeedbackRepository feedbackRepository = new FeedbackRepositoryJdbcImpl(dataSource);
         AchievementRepository achievementRepository = new AchievementRepositoryJdbcImpl(dataSource);
         FilesRepository filesRepository = new FilesRepositoryImpl(dataSource);
@@ -42,7 +41,6 @@ public class CustomServletContextListener implements ServletContextListener {
         servletContext.setAttribute("userRepository", userRepository);
         servletContext.setAttribute("registrationService", registrationService);
         servletContext.setAttribute("gameRepository", gameRepository);
-        servletContext.setAttribute("gameService", gameService);
         servletContext.setAttribute("feedbackRepository", feedbackRepository);
         servletContext.setAttribute("achievementRepository", achievementRepository);
         servletContext.setAttribute("filesService", filesService);

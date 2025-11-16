@@ -252,12 +252,10 @@
 <body>
 <a href="${pageContext.request.contextPath}/admin/admin_menu" class="menu-btn">📋 Админ меню</a>
 <div class="container">
-    <!-- Заголовок страницы -->
     <div class="header">
         <h1>🛒 Редактор покупок</h1>
         <p>Управление покупками пользователей - добавление и удаление</p>
     </div>
-    <!-- Отображение уведомлений -->
     <c:if test="${not empty param.success}">
         <div class="alert alert-success">
             <c:choose>
@@ -282,9 +280,7 @@
     </c:if>
 
 
-    <!-- Сетка с формами добавления и удаления покупок -->
     <div class="forms-grid">
-        <!-- Форма добавления покупки -->
         <div class="card">
             <h2 class="card-title">➕ Добавить покупку</h2>
             <form action="${pageContext.request.contextPath}/admin/purchase_redactor" method="post">
@@ -308,7 +304,6 @@
             </form>
         </div>
 
-        <!-- Форма удаления покупки -->
         <div class="card">
             <h2 class="card-title">🗑️ Удалить покупку</h2>
             <form action="${pageContext.request.contextPath}/admin/purchase_redactor" method="post">
@@ -326,10 +321,8 @@
         </div>
     </div>
 
-    <!-- Разделитель секций -->
     <div class="section-divider"></div>
 
-    <!-- Таблица всех покупок -->
     <div class="card">
         <h2 class="card-title">📋 Все покупки</h2>
         <div class="table-container">
@@ -376,7 +369,6 @@
         </div>
     </div>
 
-    <!-- Таблица всех пользователей -->
     <div class="card">
         <h2 class="card-title">👥 Все пользователи</h2>
         <div class="table-container">
@@ -412,7 +404,6 @@
         </div>
     </div>
 
-    <!-- Таблица всех игр -->
     <div class="card">
         <h2 class="card-title">🎮 Все игры</h2>
         <div class="table-container">

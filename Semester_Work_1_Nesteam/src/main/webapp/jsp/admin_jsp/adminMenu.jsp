@@ -245,44 +245,37 @@
             <span class="info-value"><c:out value="${user.level}"/></span>
         </div>
 
-        <!-- Сетка из 6 кнопок для админ-панели -->
         <div class="admin-grid">
-            <!-- Управление пользователями -->
             <form action="${pageContext.request.contextPath}/admin/user_redactor" method="get">
                 <button type="submit" class="btn btn-users">
                     👥 Пользователи
                 </button>
             </form>
 
-            <!-- Управление играми -->
             <form action="${pageContext.request.contextPath}/admin/game_redactor" method="get">
                 <button type="submit" class="btn btn-games">
                     🎮 Игры
                 </button>
             </form>
 
-            <!-- Управление достижениями -->
             <form action="${pageContext.request.contextPath}/admin/achievement_redactor" method="get">
                 <button type="submit" class="btn btn-achievements">
                     🏆 Достижения
                 </button>
             </form>
 
-            <!-- Управление жанрами -->
             <form action="${pageContext.request.contextPath}/admin/game_genres_redactor" method="get">
                 <button type="submit" class="btn btn-genres">
                     📚 Жанры
                 </button>
             </form>
 
-            <!-- Управление покупками -->
             <form action="${pageContext.request.contextPath}/admin/purchase_redactor" method="get">
                 <button type="submit" class="btn btn-purchases">
                     💰 Покупки
                 </button>
             </form>
 
-            <!-- Выход (шестая кнопка) -->
             <form action="${pageContext.request.contextPath}/logout" method="get">
                 <button type="submit" class="btn btn-logout">
                     🚪 Выйти

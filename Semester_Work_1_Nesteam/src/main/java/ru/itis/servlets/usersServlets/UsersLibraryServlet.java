@@ -45,15 +45,12 @@ public class UsersLibraryServlet extends HttpServlet {
             List<Long> gameIdList = userRepository.giveAllGameIdByUserId(userId);
             List<Game> gameList = new ArrayList<>();
 
-            // Загружаем все игры пользователя
             for (Long gameId : gameIdList) {
                 Optional<Game> optionalGame = gameRepository.findById(gameId);
                 optionalGame.ifPresent(gameList::add);
             }
 
-            // Применяем фильтры если нужно
             if (isFiltered) {
-                // Получаем выбранные жанры
                 String[] genreArray = req.getParameterValues("genreList");
                 List<String> genreList = new ArrayList<>();
                 if (genreArray != null) {
@@ -62,9 +59,8 @@ public class UsersLibraryServlet extends HttpServlet {
                     }
                 }
 
-                // Получаем минимальный рейтинг
                 String minRatingParam = req.getParameter("minRating");
-                float minRating = 0.0f; // значение по умолчанию
+                float minRating = 0.0f;
                 if (minRatingParam != null && !minRatingParam.trim().isEmpty()) {
                     try {
                         minRating = Float.parseFloat(minRatingParam);
@@ -73,7 +69,6 @@ public class UsersLibraryServlet extends HttpServlet {
                     }
                 }
 
-                // Фильтруем по жанрам
                 if (!genreList.isEmpty()) {
                     List<Game> filteredByGenre = new ArrayList<>();
                     for (Game game : gameList) {
@@ -86,7 +81,6 @@ public class UsersLibraryServlet extends HttpServlet {
                     gameList = filteredByGenre;
                 }
 
-                // Фильтруем по рейтингу
                 if (minRating > 0.0f) {
                     List<Game> filteredByRating = new ArrayList<>();
                     for (Game game : gameList) {
@@ -97,12 +91,10 @@ public class UsersLibraryServlet extends HttpServlet {
                     gameList = filteredByRating;
                 }
 
-                // Передаем параметры фильтрации обратно в JSP
                 req.setAttribute("selectedGenres", genreList);
                 req.setAttribute("minRating", minRating);
             }
 
-            // Получаем все доступные жанры для фильтра
             List<String> allGenres = gameRepository.getAllGenres();
 
             req.setAttribute("gameLibrary", gameList);

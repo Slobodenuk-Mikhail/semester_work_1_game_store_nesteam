@@ -289,12 +289,10 @@
 </div>
 
 <div class="catalog-container">
-    <!-- Панель фильтров -->
     <div class="filter-panel">
         <form id="filterForm" action="/game_catalog" method="get">
             <input type="hidden" name="isFiltered" value="true">
 
-            <!-- Фильтр по жанрам -->
             <div class="filter-section">
                 <div class="filter-title">🎭 Жанры</div>
                 <div class="genre-list">
@@ -308,7 +306,6 @@
                 </div>
             </div>
 
-            <!-- Фильтр по цене -->
             <div class="filter-section">
                 <div class="filter-title">💰 Цена</div>
                 <div class="price-filter">
@@ -323,7 +320,6 @@
                 </div>
             </div>
 
-            <!-- Фильтр по рейтингу -->
             <div class="filter-section">
                 <div class="filter-title">⭐ Рейтинг</div>
                 <div class="rating-filter">
@@ -338,7 +334,6 @@
                 </div>
             </div>
 
-            <!-- Кнопки фильтрации -->
             <div class="filter-buttons">
                 <button type="submit" class="filter-btn apply-filter">Применить</button>
                 <a href="/game_catalog?isFiltered=false" class="filter-btn reset-filter" style="text-decoration: none; text-align: center;">Сбросить</a>
@@ -346,7 +341,6 @@
         </form>
     </div>
 
-    <!-- Сетка игр -->
     <div class="games-grid">
         <c:choose>
             <c:when test="${not empty gameCatalog}">

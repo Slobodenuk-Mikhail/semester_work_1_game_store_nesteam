@@ -251,13 +251,13 @@
 <body>
 <a href="${pageContext.request.contextPath}/admin/admin_menu" class="menu-btn">📋 Админ меню</a>
 <div class="container">
-    <!-- Заголовок страницы -->
     <div class="header">
         <h1>👥 Редактор пользователей</h1>
         <p>Управление пользователями системы - создание и удаление</p>
     </div>
 
-    <!-- Отображение уведомлений -->
+    <div id="ajaxAlert" style="display: none;"></div>
+
     <c:if test="${not empty param.success}">
         <div class="alert alert-success">
             <c:choose>
@@ -269,28 +269,13 @@
 
     <c:if test="${not empty param.error}">
         <div class="alert alert-error">
-            <c:choose>
-                <c:when test="${param.error == 'empty_login'}">❌ Логин не может быть пустым!</c:when>
-                <c:when test="${param.error == 'invalid_email'}">❌ Неверный формат email!</c:when>
-                <c:when test="${param.error == 'password_short'}">❌ Пароль должен содержать минимум 3 символа!</c:when>
-                <c:when test="${param.error == 'password_mismatch'}">❌ Пароли не совпадают!</c:when>
-                <c:when test="${param.error == 'user_exists'}">❌ Пользователь с таким логином или email уже существует!</c:when>
-                <c:when test="${param.error == 'create_failed'}">❌ Ошибка при создании пользователя!</c:when>
-                <c:when test="${param.error == 'delete_failed'}">❌ Ошибка при удалении пользователя!</c:when>
-                <c:when test="${param.error == 'invalid_input'}">❌ Неверные данные для создания пользователя!</c:when>
-                <c:when test="${param.error == 'invalid_id'}">❌ Неверный ID пользователя!</c:when>
-            </c:choose>
         </div>
     </c:if>
 
-    <!-- Сетка с формами создания и удаления -->
     <div class="forms-grid">
-        <!-- Форма создания пользователя -->
         <div class="card">
             <h2 class="card-title">➕ Создать нового пользователя</h2>
-            <form action="${pageContext.request.contextPath}/admin/user_redactor" method="post">
-                <input type="hidden" name="action" value="create">
-
+            <form id="createUserForm">
                 <div class="form-group">
                     <label class="form-label" for="login">Логин:</label>
                     <input type="text" class="form-control" id="login" name="login"
@@ -319,36 +304,31 @@
                     <div class="form-hint">Пароли должны совпадать</div>
                 </div>
 
-                <button type="submit" class="btn btn-create">👤 Создать пользователя</button>
+                <button type="button" class="btn btn-create" onclick="createUser()">👤 Создать пользователя</button>
             </form>
         </div>
 
-        <!-- Форма удаления пользователя -->
         <div class="card">
             <h2 class="card-title">🗑️ Удалить пользователя</h2>
             <form action="${pageContext.request.contextPath}/admin/user_redactor" method="post">
                 <input type="hidden" name="action" value="delete">
-
                 <div class="form-group">
                     <label class="form-label" for="userId">ID пользователя:</label>
                     <input type="number" class="form-control" id="userId" name="userId"
                            placeholder="Введите ID пользователя" required min="1">
                     <div class="form-hint">ID можно посмотреть в таблице ниже</div>
                 </div>
-
                 <button type="submit" class="btn btn-delete">❌ Удалить пользователя</button>
             </form>
         </div>
     </div>
 
-    <!-- Разделитель секций -->
     <div class="section-divider"></div>
 
-    <!-- Таблица всех пользователей -->
     <div class="card">
         <h2 class="card-title">📊 Все пользователи</h2>
         <div class="table-container">
-            <table class="user-table">
+            <table class="user-table" id="usersTable">
                 <thead>
                 <tr>
                     <th>ID</th>
@@ -358,7 +338,7 @@
                     <th>Уровень</th>
                 </tr>
                 </thead>
-                <tbody>
+                <tbody id="usersTableBody">
                 <c:choose>
                     <c:when test="${not empty users}">
                         <c:forEach var="user" items="${users}">
@@ -384,5 +364,220 @@
         </div>
     </div>
 </div>
+<script>
+    if (typeof jQuery === 'undefined') {
+        console.error('jQuery не загружен!');
+        document.write('<script src="https://code.jquery.com/jquery-3.6.0.min.js"><\/script>');
+    }
+</script>
+<script>
+
+    console.log('JavaScript загружен');
+
+
+    function createUser() {
+        console.log('Функция createUser вызвана');
+
+        const formData = {
+            login: $('#login').val(),
+            email: $('#email').val(),
+            hashPassword: $('#password').val()
+        };
+
+        console.log('Данные формы:', formData);
+
+        // Валидация на клиенте
+        if (!validateForm(formData)) {
+            console.log('Валидация не пройдена');
+            return;
+        }
+
+        console.log('Валидация пройдена, отправляем запрос');
+
+        // Показываем индикатор загрузки
+        const submitButton = $('.btn-create');
+        const originalText = submitButton.text();
+        submitButton.text('Создание...').prop('disabled', true);
+
+        // Отправляем AJAX запрос
+        $.ajax({
+            type: "POST",
+            url: "${pageContext.request.contextPath}/admin/ajax/users",
+            data: JSON.stringify(formData),
+            success: function(response) {
+                console.log('✅ Успешный ответ от сервера:', response);
+                renderTable(response, $('#usersTableBody'));
+                showAlert('✅ Пользователь успешно создан!', 'success');
+                clearForm();
+            },
+            error: function(xhr, status, error) {
+                console.error('❌ Ошибка AJAX:', {
+                    status: xhr.status,
+                    statusText: xhr.statusText,
+                    responseText: xhr.responseText,
+                    error: error
+                });
+
+                if (xhr.status === 400) {
+                    showAlert('❌ Ошибка: Пользователь с таким логином или email уже существует!', 'error');
+                } else if (xhr.status === 404) {
+                    showAlert('❌ Ошибка: Сервер не найден. Проверьте URL.', 'error');
+                } else if (xhr.status === 405) {
+                    showAlert('❌ Ошибка: Метод не поддерживается.', 'error');
+                } else if (xhr.status === 500) {
+                    showAlert('❌ Ошибка сервера: ' + xhr.responseText, 'error');
+                } else {
+                    showAlert('❌ Ошибка при создании пользователя: ' + error, 'error');
+                }
+            },
+            complete: function() {
+                console.log('Запрос завершен');
+                // Восстанавливаем кнопку
+                submitButton.text(originalText).prop('disabled', false);
+            },
+            dataType: "json",
+            contentType: "application/json"
+        });
+    }
+
+    /**
+     * Валидация формы на клиенте
+     */
+    function validateForm(formData) {
+        console.log('Начало валидации');
+
+        if (!formData.login || formData.login.trim() === '') {
+            console.log('Ошибка: пустой логин');
+            showAlert('❌ Логин не может быть пустым!', 'error');
+            $('#login').focus();
+            return false;
+        }
+
+        if (!formData.email || !isValidEmail(formData.email)) {
+            console.log('Ошибка: невалидный email', formData.email);
+            showAlert('❌ Неверный формат email!', 'error');
+            $('#email').focus();
+            return false;
+        }
+
+        if (!formData.hashPassword || formData.hashPassword.length < 6) {
+            console.log('Ошибка: короткий пароль');
+            showAlert('❌ Пароль должен содержать минимум 6 символов!', 'error');
+            $('#password').focus();
+            return false;
+        }
+
+        // Проверка подтверждения пароля
+        if (formData.hashPassword !== $('#confirmPassword').val()) {
+            console.log('Ошибка: пароли не совпадают');
+            showAlert('❌ Пароли не совпадают!', 'error');
+            $('#confirmPassword').focus();
+            return false;
+        }
+
+        console.log('Валидация успешно пройдена');
+        return true;
+    }
+
+    /**
+     * Проверка email на клиенте
+     */
+    function isValidEmail(email) {
+        const emailRegex = /^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+        return emailRegex.test(email);
+    }
+
+    /**
+     * Функция для рендеринга таблицы пользователей
+     */
+    function renderTable(users, tableBody) {
+        console.log('Рендеринг таблицы с пользователями:', users);
+
+        let innerHtml = '';
+
+        if (users && users.length > 0) {
+            for (let i = 0; i < users.length; i++) {
+                innerHtml += '<tr>';
+                innerHtml += '<td><strong class="user-id">' + (users[i].id || 'N/A') + '</strong></td>';
+                innerHtml += '<td>' + (users[i].login || '') + '</td>';
+                innerHtml += '<td>' + (users[i].email || '') + '</td>';
+                innerHtml += '<td class="user-balance">' + (users[i].balance || '0') + ' $</td>';
+                innerHtml += '<td class="user-level">' + (users[i].level || '1') + '</td>';
+                innerHtml += '</tr>';
+            }
+        } else {
+            innerHtml = '<tr><td colspan="5" style="text-align: center; color: #b19cd9;">Нет зарегистрированных пользователей</td></tr>';
+        }
+
+        tableBody.html(innerHtml);
+        console.log('Таблица обновлена');
+    }
+
+    /**
+     * Показ уведомлений
+     */
+    function showAlert(message, type) {
+        console.log('Показ уведомления:', message, type);
+
+        const alertDiv = $('#ajaxAlert');
+        alertDiv.removeClass('alert-success alert-error')
+            .addClass('alert alert-' + (type === 'success' ? 'success' : 'error'))
+            .html(message)
+            .show();
+
+        setTimeout(function() {
+            alertDiv.fadeOut();
+        }, 5000);
+    }
+
+    /**
+     * Очистка формы после успешного создания
+     */
+    function clearForm() {
+        console.log('Очистка формы');
+        $('#createUserForm')[0].reset();
+    }
+
+    /**
+     * Обработка нажатия Enter в форме
+     */
+    $('#createUserForm input').keypress(function(e) {
+        if (e.which === 13) {
+            console.log('Нажата клавиша Enter');
+            createUser();
+            return false;
+        }
+    });
+
+    // Тестируем загрузку страницы и доступность элементов
+    $(document).ready(function() {
+        console.log('✅ Документ готов');
+        console.log('✅ jQuery загружен:', typeof $ !== 'undefined');
+        console.log('✅ Кнопка найдена:', $('.btn-create').length > 0);
+        console.log('✅ Форма найдена:', $('#createUserForm').length > 0);
+        console.log('✅ URL сервлета:', "${pageContext.request.contextPath}/admin/ajax/users");
+
+        // Проверяем, что функция создана
+        console.log('✅ Функция createUser:', typeof createUser);
+
+        // Тестируем GET запрос
+        $.ajax({
+            type: "GET",
+            url: "${pageContext.request.contextPath}/admin/ajax/users",
+            success: function(response) {
+                console.log('✅ GET запрос успешен:', response);
+            },
+            error: function(xhr, status, error) {
+                console.error('❌ GET запрос не удался:', error);
+            }
+        });
+    });
+
+    // Добавляем обработчик события для кнопки (на всякий случай)
+    $(document).on('click', '.btn-create', function() {
+        console.log('Кнопка нажата через обработчик событий');
+        createUser();
+    });
+</script>
 </body>
 </html>

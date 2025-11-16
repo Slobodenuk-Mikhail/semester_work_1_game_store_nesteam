@@ -34,7 +34,6 @@ public class GameCatalogServlet extends HttpServlet {
             boolean isFiltered = Objects.equals(req.getParameter("isFiltered"), "true");
             List<Game> gameList;
             if (isFiltered){
-                // Получаем выбранные жанры
                 String[] genreArray = req.getParameterValues("genreList");
                 List<String> genreList = new ArrayList<>();
                 if (genreArray != null) {
@@ -43,9 +42,8 @@ public class GameCatalogServlet extends HttpServlet {
                     }
                 }
 
-                // Получаем максимальную цену
                 String maxPriceParam = req.getParameter("maxPrice");
-                float maxPrice = 100.0f; // значение по умолчанию
+                float maxPrice = 100.0f;
                 if (maxPriceParam != null && !maxPriceParam.trim().isEmpty()) {
                     try {
                         maxPrice = Float.parseFloat(maxPriceParam);
@@ -54,9 +52,8 @@ public class GameCatalogServlet extends HttpServlet {
                     }
                 }
 
-                // Получаем минимальный рейтинг
                 String minRatingParam = req.getParameter("minRating");
-                float minRating = 0.0f; // значение по умолчанию
+                float minRating = 0.0f;
                 if (minRatingParam != null && !minRatingParam.trim().isEmpty()) {
                     try {
                         minRating = Float.parseFloat(minRatingParam);
@@ -65,14 +62,12 @@ public class GameCatalogServlet extends HttpServlet {
                     }
                 }
 
-                // Фильтруем по жанрам
                 if (!genreList.isEmpty()) {
                     gameList = gameRepository.filterGameByGenre(genreList);
                 } else {
                     gameList = gameRepository.findAll();
                 }
 
-                // Фильтруем по цене
                 if (maxPrice < 100.0f) {
                     List<Game> filteredByPrice = new ArrayList<>();
                     for (Game game : gameList) {
@@ -83,7 +78,6 @@ public class GameCatalogServlet extends HttpServlet {
                     gameList = filteredByPrice;
                 }
 
-                // Фильтруем по рейтингу
                 if (minRating > 0.0f) {
                     List<Game> filteredByRating = new ArrayList<>();
                     for (Game game : gameList) {
@@ -94,7 +88,6 @@ public class GameCatalogServlet extends HttpServlet {
                     gameList = filteredByRating;
                 }
 
-                // Передаем параметры фильтрации обратно в JSP
                 req.setAttribute("selectedGenres", genreList);
                 req.setAttribute("maxPrice", maxPrice);
                 req.setAttribute("minRating", minRating);
@@ -103,7 +96,6 @@ public class GameCatalogServlet extends HttpServlet {
                 gameList = gameRepository.findAll();
             }
 
-            // Получаем все доступные жанры для фильтра
             List<String> allGenres = gameRepository.getAllGenres();
 
             req.setAttribute("gameCatalog", gameList);

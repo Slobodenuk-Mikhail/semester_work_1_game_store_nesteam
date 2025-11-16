@@ -264,13 +264,11 @@
 <body>
 <a href="${pageContext.request.contextPath}/admin/admin_menu" class="menu-btn">📋 Админ меню</a>
 <div class="container">
-    <!-- Заголовок страницы -->
     <div class="header">
         <h1>🎮 Редактор игр</h1>
         <p>Управление играми в каталоге - создание и удаление</p>
     </div>
 
-    <!-- Отображение уведомлений -->
     <c:if test="${not empty param.success}">
         <div class="alert alert-success">
             <c:choose>
@@ -294,9 +292,7 @@
         </div>
     </c:if>
 
-    <!-- Сетка с формами создания и удаления -->
     <div class="forms-grid">
-        <!-- Форма создания игры -->
         <div class="card">
             <h2 class="card-title">➕ Создать новую игру</h2>
             <form action="${pageContext.request.contextPath}/admin/game_redactor" method="post">
@@ -327,7 +323,6 @@
             </form>
         </div>
 
-        <!-- Форма удаления игры -->
         <div class="card">
             <h2 class="card-title">🗑️ Удалить игру</h2>
             <form action="${pageContext.request.contextPath}/admin/game_redactor" method="post">
@@ -345,10 +340,8 @@
         </div>
     </div>
 
-    <!-- Разделитель секций -->
     <div class="section-divider"></div>
 
-    <!-- Таблица всех игр -->
     <div class="card">
         <h2 class="card-title">📊 Все игры</h2>
         <div class="table-container">
