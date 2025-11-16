@@ -46,42 +46,56 @@ public class GamePageServlet extends HttpServlet {
         Game game = (Game) session.getAttribute(Keys.CURRENT_GAME_KEY);
         User user = (User) session.getAttribute(Keys.CURRENT_USER_KEY);
 
+        if (user == null){
+            try {
+                Optional<Game> optionalGame = gameRepository.findById(game.getId());
+                List<String> genreList = gameRepository.findAllGenreOfGame(game.getId());
 
-        if (user == null) {
-            resp.sendRedirect("/signIn");
-        }else if (game == null){
-            resp.sendRedirect("/game_catalog");
-        }
+                req.setAttribute("gameIsBought", false);
+                req.setAttribute("genres", genreList);
+                req.setAttribute("feedbackExist", false);
 
-        try {
-            Optional<Game> optionalGame = gameRepository.findById(game.getId());
-
-            boolean gameIsBought = userRepository.gameIsBought(user.getId(), game.getId());
-
-            List<String> genreList = gameRepository.findAllGenre(game.getId());
-
-            req.setAttribute("gameIsBought", gameIsBought);
-            req.setAttribute("genres", genreList);
-
-
-            if (optionalGame.isPresent()) {
-                Game newGame = optionalGame.get();
-                req.setAttribute("game", newGame);
-            } else {
-                req.setAttribute("game", game);
-            }
-            if (gameIsBought){
-                boolean feedbackExist = feedbackRepository.feedbackExist(user.getId(), game.getId());
-                req.setAttribute("feedbackExist", feedbackExist);
-                if (feedbackExist){
-                    Feedback feedback = feedbackRepository.findByUserAndGame(user.getId(), game.getId());
-                    req.setAttribute("feedback", feedback);
+                if (optionalGame.isPresent()) {
+                    Game newGame = optionalGame.get();
+                    req.setAttribute("game", newGame);
+                } else {
+                    req.setAttribute("game", game);
                 }
-            }
-            req.getRequestDispatcher("/jsp/gamePage.jsp").forward(req, resp);
 
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
+            } catch (SQLException e){
+                throw new IllegalStateException(e);
+            }
+
+
+        }
+        else {
+            try {
+                Optional<Game> optionalGame = gameRepository.findById(game.getId());
+                boolean gameIsBought = userRepository.gameIsBought(user.getId(), game.getId());
+                List<String> genreList = gameRepository.findAllGenreOfGame(game.getId());
+
+                req.setAttribute("gameIsBought", gameIsBought);
+                req.setAttribute("genres", genreList);
+
+                if (optionalGame.isPresent()) {
+                    Game newGame = optionalGame.get();
+                    req.setAttribute("game", newGame);
+                } else {
+                    req.setAttribute("game", game);
+                }
+                if (gameIsBought) {
+                    boolean feedbackExist = feedbackRepository.feedbackExist(user.getId(), game.getId());
+                    req.setAttribute("feedbackExist", feedbackExist);
+                    if (feedbackExist) {
+                        Feedback feedback = feedbackRepository.findByUserAndGame(user.getId(), game.getId());
+                        req.setAttribute("feedback", feedback);
+                    }
+                }
+                req.getRequestDispatcher("/jsp/gamePage.jsp").forward(req, resp);
+
+            } catch (SQLException e) {
+                throw new RuntimeException(e);
+            }
         }
     }
 

@@ -1,15 +1,9 @@
 package ru.itis.listeners;
 
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
-import ru.itis.DB.implementationRepository.AchievementRepositoryJdbcImpl;
-import ru.itis.DB.implementationRepository.FeedbackRepositoryJdbcImpl;
-import ru.itis.DB.implementationRepository.GameRepositoryJdbcImpl;
-import ru.itis.DB.implementationRepository.UserRepositoryJdbcImpl;
+import ru.itis.DB.implementationRepository.*;
 import ru.itis.DB.interfaceRepository.*;
-import ru.itis.services.GameService;
-import ru.itis.services.GameServiceImpl;
-import ru.itis.services.RegistrationService;
-import ru.itis.services.RegistrationServiceImpl;
+import ru.itis.services.*;
 
 import javax.servlet.ServletContext;
 import javax.servlet.ServletContextEvent;
@@ -41,6 +35,9 @@ public class CustomServletContextListener implements ServletContextListener {
         GameService gameService = new GameServiceImpl(gameRepository);
         FeedbackRepository feedbackRepository = new FeedbackRepositoryJdbcImpl(dataSource);
         AchievementRepository achievementRepository = new AchievementRepositoryJdbcImpl(dataSource);
+        FilesRepository filesRepository = new FilesRepositoryImpl(dataSource);
+        FilesService filesService = new FilesServiceImpl(filesRepository);
+        PurchaseRepository purchaseRepository = new PurchaseRepositoryImpl(dataSource);
 
         servletContext.setAttribute("userRepository", userRepository);
         servletContext.setAttribute("registrationService", registrationService);
@@ -48,6 +45,8 @@ public class CustomServletContextListener implements ServletContextListener {
         servletContext.setAttribute("gameService", gameService);
         servletContext.setAttribute("feedbackRepository", feedbackRepository);
         servletContext.setAttribute("achievementRepository", achievementRepository);
+        servletContext.setAttribute("filesService", filesService);
+        servletContext.setAttribute("purchaseRepository", purchaseRepository);
 
     }
 

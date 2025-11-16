@@ -77,7 +77,7 @@ public class UsersLibraryServlet extends HttpServlet {
                 if (!genreList.isEmpty()) {
                     List<Game> filteredByGenre = new ArrayList<>();
                     for (Game game : gameList) {
-                        List<String> gameGenres = gameRepository.findAllGenre(game.getId());
+                        List<String> gameGenres = gameRepository.findAllGenreOfGame(game.getId());
                         boolean hasAllGenres = gameGenres.containsAll(genreList);
                         if (hasAllGenres) {
                             filteredByGenre.add(game);

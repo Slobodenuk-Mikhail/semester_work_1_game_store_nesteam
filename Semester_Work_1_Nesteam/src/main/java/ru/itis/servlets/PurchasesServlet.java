@@ -1,8 +1,10 @@
 package ru.itis.servlets;
 
+import ru.itis.DB.interfaceRepository.PurchaseRepository;
 import ru.itis.DB.interfaceRepository.UserRepository;
 import ru.itis.Keys;
 import ru.itis.models.Game;
+import ru.itis.models.Purchase;
 import ru.itis.models.User;
 
 import javax.servlet.ServletConfig;
@@ -19,10 +21,12 @@ import java.sql.SQLException;
 public class PurchasesServlet extends HttpServlet {
 
     private UserRepository userRepository;
+    private PurchaseRepository purchaseRepository;
 
     @Override
     public void init(ServletConfig config) throws ServletException {
         userRepository = (UserRepository) config.getServletContext().getAttribute("userRepository");
+        purchaseRepository = (PurchaseRepository) config.getServletContext().getAttribute("purchaseRepository");
     }
 
     @Override
@@ -55,10 +59,15 @@ public class PurchasesServlet extends HttpServlet {
 
         try {
             if (user.getBalance() >= game.getPrice()) {
-                boolean balanceReduced = userRepository.reduceBalance(user.getId(), (float) game.getPrice());
+                boolean balanceReduced = userRepository.reduceBalance(user.getId(), game.getPrice());
 
                 if (balanceReduced) {
-                    boolean gameAdded = userRepository.addGame(user.getId(), game.getId());
+                    boolean gameAdded = purchaseRepository.save(
+                            Purchase.builder()
+                                    .user_id(user.getId())
+                                    .game_id(game.getId())
+                            .build()
+                    );
 
                     if (gameAdded) {
                         System.out.println("Покупка успешна!");

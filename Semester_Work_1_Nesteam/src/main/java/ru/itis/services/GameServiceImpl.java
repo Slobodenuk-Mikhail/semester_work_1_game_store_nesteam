@@ -41,7 +41,7 @@ public class GameServiceImpl implements GameService {
             throw new IllegalArgumentException("ID игры должен быть положительным числом");
         }
 
-        return gameRepository.findAllGenre(gameId);
+        return gameRepository.findAllGenreOfGame(gameId);
     }
 
     @Override

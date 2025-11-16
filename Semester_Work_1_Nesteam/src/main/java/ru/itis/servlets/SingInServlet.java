@@ -43,9 +43,15 @@ public class SingInServlet extends HttpServlet {
 
                     HttpSession session = req.getSession();
                     session.setAttribute(Keys.CURRENT_USER_KEY, user);
-
-                    System.out.println("Удалось войти!");
-                    resp.sendRedirect("/user_menu");
+                    session.setAttribute("authenticated", true);
+                    System.out.println("Удалось войти! RoleId = " + user.getRoleId());
+                    if (user.getRoleId() == 2) {
+                        resp.sendRedirect("/admin/admin_menu");
+                    } else if (user.getRoleId() == 1) {
+                        resp.sendRedirect("/user_menu");
+                    } else {
+                        resp.sendRedirect("/signIn");
+                    }
                 }
 
             } else {
@@ -55,6 +61,5 @@ public class SingInServlet extends HttpServlet {
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
-
     }
 }

@@ -18,16 +18,16 @@ public class UserRepositoryJdbcImpl implements UserRepository {
 
     private DataSource dataSource;
 
-    static final String SQL_INSERT_INTO_USER_ACCOUNT = "INSERT INTO user_account (login, hash_password, email, role_id, balance, level) VALUES (?, ?, ?, 1, 0.00, 0)";
+    static final String SQL_INSERT_INTO_USER_ACCOUNT = "INSERT INTO user_account (login, hash_password, email, role_id, balance, level, avatar_id) VALUES (?, ?, ?, 1, 0.00, 0, 0)";
     static final String SQL_FIND_USER_BY_LOGIN_OR_EMAIL = "SELECT id FROM user_account WHERE login = ? OR email = ?";
+    static final String SQL_EXIST_USER_BY_ID = "SELECT id FROM user_account WHERE id = ?";
     static final String SQL_FIND_USER_PASSWORD_BY_LOGIN = "SELECT hash_password FROM user_account WHERE login = ?";
-    static final String SQL_SELECT_BY_ID = "SELECT id, login, email, balance, level FROM user_account WHERE id = ?";
-    static final String SQL_GET_ALL = "SELECT id, login, email, balance, level FROM user_account";
-    static final String SQL_SELECT_USER_DATA_BY_LOGIN_OR_EMAIL = "SELECT id, login, email, balance, level FROM user_account WHERE login = ? OR email = ?";
+    static final String SQL_SELECT_BY_ID = "SELECT id, login, email, balance, level, avatar_id, role_id FROM user_account WHERE id = ?";
+    static final String SQL_GET_ALL = "SELECT id, login, email, balance, level, avatar_id, role_id FROM user_account";
+    static final String SQL_SELECT_USER_DATA_BY_LOGIN_OR_EMAIL = "SELECT id, login, email, balance, level, avatar_id, role_id FROM user_account WHERE login = ? OR email = ?";
     static final String SQL_TOP_UP_BALANCE = "UPDATE user_account SET balance = ROUND(CAST(balance + ? AS NUMERIC), 2) WHERE id = ?";
     static final String SQL_REDUCE_BALANCE = "UPDATE user_account SET balance = ROUND(CAST(balance - ? AS NUMERIC), 2) WHERE id = ?";
     static final String SQL_USER_LIBRARY = "SELECT game_id FROM purchases WHERE user_id = ?";
-    static final String SQL_ADD_GAME_TO_LIBRARY = "INSERT INTO purchases (user_id, game_id) VALUES (?, ?)";
     static final String SQL_GAME_IS_BOUGHT = "SELECT user_id FROM purchases WHERE user_id = ? AND game_id = ?";
     static final String SQL_UPDATE_LEVEL = "UPDATE user_account " +
                                             "SET level = (" +
@@ -37,7 +37,9 @@ public class UserRepositoryJdbcImpl implements UserRepository {
                                             "WHERE ua.user_id = user_account.id " +
                                             ") " +
                                             "WHERE id = ?";
-    private final String SQL_DELETE = "DELETE FROM user_account WHERE id = ?";
+    static final String SQL_DELETE = "DELETE FROM user_account WHERE id = ?";
+    static final String SQL_UPDATE_USER = "UPDATE user_account SET login = ?, email = ?, hash_password = ?, avatar_id = ? WHERE id = ?";
+    static final String SQL_UPDATE_USER_WITHOUT_PASSWORD = "UPDATE user_account SET login = ?, email = ?, avatar_id = ? WHERE id = ?";
 
     public UserRepositoryJdbcImpl (DataSource dataSource) {
         this.dataSource = dataSource;
@@ -100,6 +102,23 @@ public class UserRepositoryJdbcImpl implements UserRepository {
     }
 
     @Override
+    public boolean existsById(long userId) throws SQLException{
+        try(
+                Connection connection = dataSource.getConnection();
+                PreparedStatement preparedStatement = connection.prepareStatement(SQL_EXIST_USER_BY_ID)
+        ) {
+
+            preparedStatement.setLong(1, userId);
+
+
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                return resultSet.next();
+            }
+
+        }
+    }
+
+    @Override
     public boolean updateLevel(long userId) throws SQLException {
         try(
                 Connection connection = dataSource.getConnection();
@@ -128,9 +147,7 @@ public class UserRepositoryJdbcImpl implements UserRepository {
             try(ResultSet resultSet = preparedStatement.executeQuery()) {
                 if (resultSet.next()){
                     String hashPassword = resultSet.getString("hash_password");
-                    boolean comparePasswords = passwordEncoder.matches(password, hashPassword);
-                    System.out.println("Сравнили пароли: " + comparePasswords);
-                    return comparePasswords;
+                    return passwordEncoder.matches(password, hashPassword);
                 } else {
                     System.out.println("Не нашли пароль по этому логину/паролю");
                     return false;
@@ -153,7 +170,6 @@ public class UserRepositoryJdbcImpl implements UserRepository {
             try (ResultSet resultSet = preparedStatement.executeQuery()) {
                 if (resultSet.next()){
                     User user = userBuilderFromResultSet(resultSet);
-                    System.out.println("Пользователь найден по id, его логин: " + user.getLogin());
                     return Optional.of(user);
                 }
             }
@@ -169,6 +185,8 @@ public class UserRepositoryJdbcImpl implements UserRepository {
                 .email(resultSet.getString("email"))
                 .balance(resultSet.getDouble("balance"))
                 .level(resultSet.getInt("level"))
+                .avatarId(resultSet.getLong("avatar_id"))
+                .roleId(resultSet.getInt("role_id"))
                 .build();
     }
 
@@ -191,6 +209,23 @@ public class UserRepositoryJdbcImpl implements UserRepository {
         System.out.println("По такому логину/почте никого не нашли");
         return Optional.empty();
     }
+
+    @Override
+    public boolean updateUser(User user) throws SQLException {
+        try (
+                Connection connection = dataSource.getConnection();
+                PreparedStatement preparedStatement = connection.prepareStatement(SQL_UPDATE_USER_WITHOUT_PASSWORD)
+        ) {
+            preparedStatement.setString(1, user.getLogin());
+            preparedStatement.setString(2, user.getEmail());
+            preparedStatement.setObject(3, user.getAvatarId());
+            preparedStatement.setLong(4, user.getId());
+
+            int affectedRows = preparedStatement.executeUpdate();
+            return affectedRows > 0;
+        }
+    }
+
 
     @Override
     public boolean delete(long id) throws SQLException {
@@ -241,23 +276,6 @@ public class UserRepositoryJdbcImpl implements UserRepository {
     }
 
     @Override
-    public boolean addGame(long userId, long gameId) throws SQLException {
-        try(
-                Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection.prepareStatement(SQL_ADD_GAME_TO_LIBRARY)
-        ) {
-            preparedStatement.setLong(1, userId);
-            preparedStatement.setLong(2, gameId);
-            int affectedRows = preparedStatement.executeUpdate();
-            System.out.println("Статус попытки добавить игру в библиотеку: " + (affectedRows > 0));
-            return affectedRows > 0;
-
-        }catch (SQLException e) {
-            throw new IllegalStateException(e);
-        }
-    }
-
-    @Override
     public boolean reduceBalance(long userId, float amount) throws SQLException {
         try(
                 Connection connection = dataSource.getConnection();
@@ -272,21 +290,6 @@ public class UserRepositoryJdbcImpl implements UserRepository {
         }catch (SQLException e) {
             throw new IllegalStateException(e);
         }
-    }
-
-    @Override
-    public boolean updateLogin(String newLogin) throws SQLException {
-        return false;
-    }
-
-    @Override
-    public boolean updateEmail(String newEmail) throws SQLException {
-        return false;
-    }
-
-    @Override
-    public boolean updatePassword(String newPassword) throws SQLException {
-        return false;
     }
 
     @Override

@@ -157,6 +157,19 @@
     </div>
 
     <div class="user-card">
+        <div class="avatar-section" style="text-align: center; margin-bottom: 20px;">
+            <img src="${user.avatarId != null && user.avatarId != 0 ? '/uploaded/files?id=' += user.avatarId : '/img/default_avatar.jpg'}"
+                 alt="Аватар"
+                 style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid #e94560;"
+                 onerror="this.src='/img/default_avatar.jpg'"/>
+        </div>
+        <form action="/user_editor" method="get">
+            <button type="submit" class="btn" style="background: linear-gradient(145deg, #9d4edd, #7b2cbf); color: white;">✏️ Редактировать профиль</button>
+        </form>
+        <div class="info-item">
+            <span class="info-label">Логин:</span>
+            <span class="info-value"><c:out value="${user.login}"/></span>
+        </div>
         <div class="info-item">
             <span class="info-label">Логин:</span>
             <span class="info-value"><c:out value="${user.login}"/></span>
@@ -175,18 +188,18 @@
         </div>
         <div class="btn-group">
             <form action="/top_up_balance" method="get">
-                <button type="submit" class="btn btn-balance">Пополнить баланс</button>
+                <button type="submit" class="btn btn-balance">🤑 Пополнить баланс</button>
             </form>
             <form action="/user_library" method="get">
-                <button type="submit" class="btn btn-library">Моя библиотека</button>
+                <button type="submit" class="btn btn-library">🕹️ Моя библиотека</button>
             </form>
             <form action="/achievement_users_catalog" method="get">
-                <button type="submit" class="btn btn-achievement">Мои достижения</button>
+                <button type="submit" class="btn btn-achievement">🏆 Мои достижения</button>
             </form>
+
             <form action="/logout" method="get">
                 <button type="submit" class="btn btn-logout">Выйти</button>
             </form>
-<%--            <a href="/logout" class="btn btn-logout">Выйти</a>--%>
         </div>
 
     </div>

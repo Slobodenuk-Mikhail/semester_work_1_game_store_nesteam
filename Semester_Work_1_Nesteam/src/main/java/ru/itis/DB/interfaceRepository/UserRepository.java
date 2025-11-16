@@ -11,11 +11,10 @@ public interface UserRepository extends CrudRepository<User>{
     boolean topUpBalance(Long id, float amount) throws SQLException;
     List<Long> giveAllGameIdByUserId(Long userId) throws SQLException;
     boolean gameIsBought(long userId, long gameId) throws SQLException;
-    boolean addGame(long userId, long gameId) throws SQLException;
     boolean reduceBalance(long userId, float amount) throws SQLException;
-    boolean updateLogin(String newLogin) throws SQLException;
-    boolean updateEmail(String newEmail) throws SQLException;
-    boolean updatePassword(String newPassword) throws SQLException;
+    boolean updateUser(User user) throws SQLException;
     Optional<User> findByLoginOrEmail(String login) throws SQLException;
     boolean updateLevel(long userId) throws SQLException;
+    boolean existsById(long userId) throws SQLException;
+
 }

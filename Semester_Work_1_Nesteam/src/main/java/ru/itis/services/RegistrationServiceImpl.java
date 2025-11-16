@@ -26,8 +26,6 @@ public class RegistrationServiceImpl implements RegistrationService {
                 .hashPassword(passwordEncoder.encode(form.getHashPassword()))
                 .build();
 
-        boolean isAdded = userRepository.save(user);
-        System.out.println("Результат регистрации: " + isAdded);
-        return isAdded;
+        return userRepository.save(user);
     }
 }

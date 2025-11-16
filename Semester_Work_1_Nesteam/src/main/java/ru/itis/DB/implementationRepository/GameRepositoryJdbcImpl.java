@@ -2,6 +2,7 @@ package ru.itis.DB.implementationRepository;
 
 import ru.itis.DB.interfaceRepository.GameRepository;
 import ru.itis.models.Game;
+import ru.itis.models.Genre;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
@@ -18,7 +19,7 @@ public class GameRepositoryJdbcImpl implements GameRepository {
     static final String SQL_FIND_ALL_GAMES = "SELECT id, name, description, rating, price FROM game";
     static final String SQL_SELECT_GAME_DATA_BY_ID = "SELECT id, name, description, rating, price FROM game WHERE id = ?";
     static final String SQL_FILTER_GAME_BY_RATING = "SELECT id, name, description, rating, price FROM game WHERE rating >= ?";
-    static final String SQL_FIND_ALL_GENRES = "SELECT public.genres.name FROM genres " +
+    static final String SQL_FIND_ALL_GENRES_OF_GAME = "SELECT public.genres.name FROM genres " +
                                                 "JOIN game_genre on genres.id = game_genre.genre_id " +
                                                 "JOIN public.game g on g.id = game_genre.game_id " +
                                                 "WHERE game_id = ?";
@@ -36,7 +37,12 @@ public class GameRepositoryJdbcImpl implements GameRepository {
                                                 "FROM feedback f " +
                                                 "WHERE f.game_id = game.id" +
                                             ")";
-    private final String SQL_DELETE = "DELETE FROM game WHERE id = ?";
+
+    static final String SQL_DELETE = "DELETE FROM game WHERE id = ?";
+    static final String SQL_FIND_GENRE_BY_ID = "SELECT id, name FROM genres WHERE id = ?";
+    static final String SQL_FIND_GENRE_BY_NAME = "SELECT id, name FROM genres WHERE name = ?";
+    static final String SQL_DELETE_GENRE_FROM_GAME = "DELETE FROM game_genre WHERE game_id = ? AND genre_id = ?";
+    static final String SQL_INSERT_INTO_GENRE_TO_GAME = "INSERT INTO game_genre (game_id, genre_id) VALUES (?, ?)";
 
     public GameRepositoryJdbcImpl (DataSource dataSource) {
         this.dataSource = dataSource;
@@ -63,6 +69,94 @@ public class GameRepositoryJdbcImpl implements GameRepository {
             return gameList;
         }catch (SQLException e) {
             throw new IllegalStateException(e);
+        }
+    }
+
+    @Override
+    public boolean genreExists(long genreId) throws SQLException{
+        try(
+                Connection connection = dataSource.getConnection();
+                PreparedStatement preparedStatement = connection.prepareStatement(SQL_FIND_GENRE_BY_ID)
+        ) {
+
+            preparedStatement.setLong(1, genreId);
+
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                return resultSet.next();
+            }
+
+        }
+    }
+
+    @Override
+    public Genre genreByName(String genreName) throws SQLException{
+        try(
+                Connection connection = dataSource.getConnection();
+                PreparedStatement preparedStatement = connection.prepareStatement(SQL_FIND_GENRE_BY_NAME)
+        ) {
+
+            preparedStatement.setString(1, genreName);
+
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                if (resultSet.next()) {
+                    return genreBuilderFromResultSet(resultSet);
+                } else {
+                    return null;
+                }
+            }
+        }
+    }
+
+    @Override
+    public Optional<Genre> getGenreById(long id) throws SQLException{
+        try(
+                Connection connection = dataSource.getConnection();
+                PreparedStatement preparedStatement = connection.prepareStatement(SQL_SELECT_GAME_DATA_BY_ID)
+        ) {
+            preparedStatement.setLong(1, id);
+
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                if (resultSet.next()){
+                    Genre genre = genreBuilderFromResultSet(resultSet);
+                    return Optional.of(genre);
+                }
+            }
+        }
+        System.out.println("По такому id игры нет");
+        return Optional.empty();
+    }
+
+    private Genre genreBuilderFromResultSet(ResultSet resultSet) throws SQLException {
+        return Genre.builder()
+                .id(resultSet.getLong("id"))
+                .name(resultSet.getString("name"))
+                .build();
+    }
+
+    public boolean addGenreToGame(long gameId, long genreId) throws SQLException{
+        try(
+                Connection connection = dataSource.getConnection();
+                PreparedStatement preparedStatement = connection.prepareStatement(SQL_INSERT_INTO_GENRE_TO_GAME)
+        ) {
+            preparedStatement.setLong(1, gameId);
+            preparedStatement.setLong(2, genreId);
+
+            int affectedRows = preparedStatement.executeUpdate();
+            return affectedRows > 0;
+        }
+    }
+
+    @Override
+    public boolean removeGenreFromGame(long gameId, long genreId) throws SQLException {
+        try(
+                Connection connection = dataSource.getConnection();
+                PreparedStatement preparedStatement = connection.prepareStatement(SQL_DELETE_GENRE_FROM_GAME)
+        ) {
+            preparedStatement.setLong(1, gameId);
+            preparedStatement.setLong(2, genreId);
+
+            int affectedRows = preparedStatement.executeUpdate();
+            return affectedRows > 0;
         }
     }
 
@@ -96,21 +190,18 @@ public class GameRepositoryJdbcImpl implements GameRepository {
     }
 
     @Override
-    public List<String> findAllGenre(long gameId) throws SQLException {
+    public List<String> findAllGenreOfGame(long gameId) throws SQLException {
         List<String> genreList = new ArrayList<>();
         try(
                 Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection.prepareStatement(SQL_FIND_ALL_GENRES)
+                PreparedStatement preparedStatement = connection.prepareStatement(SQL_FIND_ALL_GENRES_OF_GAME)
         ) {
             preparedStatement.setLong(1, gameId);
             ResultSet resultSet = preparedStatement.executeQuery();
             while (resultSet.next()){
                 genreList.add(resultSet.getString("name"));
             }
-            System.out.println("Жанры игры с id " + gameId + " - " + genreList);
             return genreList;
-        }catch (SQLException e) {
-            throw new IllegalStateException(e);
         }
     }
 
@@ -136,8 +227,6 @@ public class GameRepositoryJdbcImpl implements GameRepository {
 
             }
             return gameList;
-        }catch (SQLException e) {
-            throw new IllegalStateException(e);
         }
     }
 

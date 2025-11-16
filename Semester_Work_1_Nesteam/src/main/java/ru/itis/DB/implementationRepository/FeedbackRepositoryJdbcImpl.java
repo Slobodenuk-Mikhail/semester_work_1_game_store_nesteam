@@ -20,7 +20,7 @@ public class FeedbackRepositoryJdbcImpl implements FeedbackRepository {
     static final String SQL_GET_ALL = "SELECT id, user_id, game_id, feedback_text, mark FROM feedback";
     static final String SQL_FIND_BY_USER_ID_AND_GAME_ID = "SELECT user_id, game_id, feedback_text, mark FROM feedback WHERE user_id = ? AND game_id = ?";
     static final String SQL_UPDATE_FEEDBACK = "UPDATE feedback SET feedback_text = ?, mark = ? WHERE user_id = ? AND game_id = ?";
-    private final String SQL_DELETE = "DELETE FROM feedback WHERE id = ?";
+    static final String SQL_DELETE = "DELETE FROM feedback WHERE id = ?";
 
     public FeedbackRepositoryJdbcImpl(DataSource dataSource){this.dataSource = dataSource;}
 

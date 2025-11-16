@@ -16,15 +16,15 @@ public class AchievementRepositoryJdbcImpl implements AchievementRepository {
 
     private DataSource dataSource;
 
-    private final String SQL_INSERT_INTO_ACHIEVEMENT = "INSERT INTO achievements (game_id, name, experience) VALUES (?, ?, ?)";
-    private final String SQL_GET_ALL_GAMES_ACHIEVEMENT = "SELECT id, game_id, name, experience FROM achievements WHERE game_id = ?";
-    private final String SQL_GET_ALL_USERS_ACHIEVEMENT = "SELECT a.id, a.game_id, a.name, a.experience FROM achievements a " +
+    static final String SQL_INSERT_INTO_ACHIEVEMENT = "INSERT INTO achievements (game_id, name, experience) VALUES (?, ?, ?)";
+    static final String SQL_GET_ALL_GAMES_ACHIEVEMENT = "SELECT id, game_id, name, experience FROM achievements WHERE game_id = ?";
+    static final String SQL_GET_ALL_USERS_ACHIEVEMENT = "SELECT a.id, a.game_id, a.name, a.experience FROM achievements a " +
                                                         "JOIN public.user_ach ua on a.id = ua.ach_id " +
                                                         "JOIN public.user_account u on u.id = ua.user_id " +
                                                         "WHERE u.id = ?";
-    private final String SQL_GET_ALL = "SELECT id, game_id, name, experience FROM achievement";
-    private final String SQL_FIND_BY_ID = "SELECT id, game_id, name, experience FROM achievement WHERE id = ?";
-    private final String SQL_DELETE = "DELETE FROM achievements WHERE id = ?";
+    static final String SQL_GET_ALL = "SELECT id, game_id, name, experience FROM achievements";
+    static final String SQL_FIND_BY_ID = "SELECT id, game_id, name, experience FROM achievements WHERE id = ?";
+    static final String SQL_DELETE = "DELETE FROM achievements WHERE id = ?";
 
     public AchievementRepositoryJdbcImpl(DataSource dataSource){
         this.dataSource = dataSource;

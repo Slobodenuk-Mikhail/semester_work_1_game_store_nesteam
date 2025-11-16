@@ -7,7 +7,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
-@WebServlet("")
+@WebServlet("/mainMenu")
 public class MainMenuServlet extends HttpServlet {
     @Override
     public void init() throws ServletException {
