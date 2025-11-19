@@ -428,44 +428,5 @@
         </div>
     </div>
 </div>
-
-<!-- JavaScript для улучшения UX -->
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const requiredFields = document.querySelectorAll('.form-control:required');
-        requiredFields.forEach(field => {
-            field.addEventListener('blur', function() {
-                if (this.value.trim() === '') {
-                    this.style.borderColor = '#ff6b8b';
-                } else {
-                    this.style.borderColor = '#5d4a9c';
-                }
-            });
-        });
-
-        const experienceField = document.getElementById('experience');
-        if (experienceField) {
-            experienceField.addEventListener('change', function() {
-                const value = parseInt(this.value);
-                if (value < 100 || value > 1000) {
-                    this.style.borderColor = '#ff6b8b';
-                    this.style.boxShadow = '0 0 0 2px rgba(255, 107, 139, 0.3)';
-                } else {
-                    this.style.borderColor = '#5d4a9c';
-                    this.style.boxShadow = 'none';
-                }
-            });
-        }
-
-        const gameSelect = document.getElementById('gameId');
-        if (gameSelect) {
-            gameSelect.addEventListener('change', function() {
-                if (this.value) {
-                    this.style.borderColor = '#8a6dff';
-                }
-            });
-        }
-    });
-</script>
 </body>
 </html>

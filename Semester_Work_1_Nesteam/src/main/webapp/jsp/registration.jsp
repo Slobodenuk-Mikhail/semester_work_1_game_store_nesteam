@@ -1,4 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <html>
 <head>
     <title>Регистрация</title>
@@ -93,6 +94,24 @@
         .btn-secondary:hover {
             background: linear-gradient(145deg, #3d5069, #2a3a4a);
         }
+        .error-messages {
+            background: rgba(233, 69, 96, 0.1);
+            border: 1px solid #e94560;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .error-messages ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .error-messages li {
+            color: #e94560;
+            margin-bottom: 5px;
+        }
+        .error-messages li:last-child {
+            margin-bottom: 0;
+        }
     </style>
 </head>
 <body>
@@ -102,14 +121,26 @@
     </div>
 
     <div class="form-card">
+        <c:if test="${not empty errors}">
+            <div class="error-messages">
+                <ul>
+                    <c:forEach var="error" items="${errors}">
+                        <li>${error}</li>
+                    </c:forEach>
+                </ul>
+            </div>
+        </c:if>
+
         <form action="/registration" method="post">
             <div class="form-group">
                 <label for="login">Логин:</label>
-                <input type="text" id="login" name="login" placeholder="Введите логин" maxlength="120" required>
+                <input type="text" id="login" name="login" placeholder="Введите логин" maxlength="120"
+                       value="${param.login != null ? param.login : login != null ? login : ''}" required>
             </div>
             <div class="form-group">
                 <label for="email">Email:</label>
-                <input type="text" id="email" name="email" placeholder="Введите email" maxlength="120" required>
+                <input type="text" id="email" name="email" placeholder="Введите email" maxlength="120"
+                       value="${param.email != null ? param.email : email != null ? email : ''}" required>
             </div>
             <div class="form-group">
                 <label for="hashPassword">Пароль:</label>
